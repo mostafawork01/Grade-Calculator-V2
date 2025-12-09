@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlTag" class="transition-colors duration-300">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Student Grade Calculator Pro</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class', 
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#111827',
+                        darkCard: '#1f2937',
+                        darkInput: '#374151',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; }
+        .grade-card { transition: 0.3s; }
+        .grade-card:hover { transform: translateY(-2px); }
+        .modal-open { display: flex !important; animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Circular Progress Styles */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.5s ease-in-out, stroke 0.3s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gray-100 dark:bg-gray-900 transition-colors duration-300 relative">
+
+    <div class="absolute top-4 right-4 flex gap-2 z-10">
+        <button onclick="toggleDarkMode()" class="bg-white dark:bg-gray-700 p-2 rounded-full shadow-md text-gray-600 dark:text-yellow-400 hover:scale-110 transition w-10 h-10 flex items-center justify-center">
+            <i class="fas fa-moon" id="darkModeIcon"></i>
+        </button>
+        <button onclick="toggleLanguage()" class="bg-white dark:bg-gray-700 p-2 rounded-full shadow-md text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 transition flex items-center gap-2 px-4">
+            <i class="fas fa-globe"></i> <span id="langBtnText">العربية</span>
+        </button>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 w-full max-w-lg rounded-2xl shadow-xl overflow-hidden my-auto relative z-0 transition-colors duration-300">
+        <div class="bg-indigo-600 dark:bg-indigo-800 p-6 text-center relative transition-colors duration-300">
+            <h1 class="text-2xl font-bold text-white mb-1" id="txt_title">Grade Calculator</h1>
+            <p class="text-indigo-200 text-sm" id="txt_subtitle">Calculate your final standing</p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+            
+            <div class="space-y-4">
+                <div class="flex items-center space-x-2 text-gray-700 dark:text-gray-200 font-semibold border-b dark:border-gray-700 pb-2 rtl:space-x-reverse">
+                    <i class="fas fa-graduation-cap text-indigo-500 dark:text-indigo-400"></i>
+                    <h2 id="txt_courseDetails">Course Details</h2>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide" id="txt_totalScoreLabel">Total Score of the Course</label>
+                    <input type="number" inputmode="decimal" id="courseTotal" placeholder="e.g. 100" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-base rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-3 transition-colors">
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="border-b dark:border-gray-700 pb-2">
+                    <div class="flex items-center space-x-2 text-gray-700 dark:text-gray-200 font-semibold rtl:space-x-reverse">
+                        <i class="fas fa-book-open text-indigo-500 dark:text-indigo-400"></i>
+                        <h2 id="txt_yearWork">Year Work Scores</h2>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide" id="txt_quizzes">Quizzes</label>
+                        <input type="number" inputmode="decimal" id="quizScore" placeholder="Score" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide" id="txt_oral">Oral</label>
+                        <input type="number" inputmode="decimal" id="oralScore" placeholder="Score" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide" id="txt_practical">Practical</label>
+                        <input type="number" inputmode="decimal" id="practicalScore" placeholder="Score" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide" id="txt_yearWorkField">Year Work</label>
+                        <input type="number" inputmode="decimal" id="yearWorkScore" placeholder="Score" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5">
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex items-center space-x-2 text-gray-700 dark:text-gray-200 font-semibold border-b dark:border-gray-700 pb-2 rtl:space-x-reverse">
+                    <i class="fas fa-pen-fancy text-indigo-500 dark:text-indigo-400"></i>
+                    <h2 id="txt_finalExam">Final Exam <span class="text-xs font-normal text-red-500 ml-1 bg-red-50 dark:bg-red-900 dark:text-red-200 px-2 py-0.5 rounded-full">Min 30% req.</span></h2>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide" id="txt_expected">Expected Score</label>
+                        <input type="number" inputmode="decimal" id="finalExamExpected" placeholder="e.g. 52" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-base rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-3 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide" id="txt_examTotal">Exam Total</label>
+                        <input type="number" inputmode="decimal" id="finalExamTotal" placeholder="e.g. 60" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-base rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-3 transition-colors">
+                    </div>
+                </div>
+            </div>
+
+            <div id="errorMessage" class="hidden p-3 text-sm text-red-700 bg-red-100 dark:bg-red-900 dark:text-red-100 rounded-lg text-center" role="alert">
+                <span id="txt_errorMsg">Total attained cannot exceed Course Total.</span>
+            </div>
+
+            <button onclick="calculate()" id="txt_calculateBtn" class="w-full text-white bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-sm px-5 py-3 text-center transition-colors shadow-lg">Calculate Grade</button>
+
+            <div id="resultSection" class="hidden animate-fade-in space-y-4 pt-4 border-t border-gray-100 dark:border-gray-700">
+                <div class="grid grid-cols-2 gap-4">
+                    
+                    <div class="bg-blue-50 dark:bg-gray-700 p-4 rounded-xl text-center grade-card border border-blue-100 dark:border-gray-600 shadow-sm flex flex-col items-center justify-center relative">
+                        <p class="text-xs text-blue-500 dark:text-blue-300 font-bold uppercase tracking-wider mb-2" id="txt_resPercent">Percentage</p>
+                        
+                        <div class="relative w-24 h-24">
+                            <svg class="w-full h-full" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="8" class="dark:stroke-gray-600" />
+                                <circle id="progressCircle" cx="50" cy="50" r="40" fill="none" stroke="#3b82f6" stroke-width="8" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" class="progress-ring__circle" />
+                            </svg>
+                            <div class="absolute top-0 left-0 w-full h-full flex items-center justify-center">
+                                <span id="resultPercentage" class="text-lg font-bold text-blue-700 dark:text-blue-300">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-indigo-50 dark:bg-gray-700 p-4 rounded-xl text-center grade-card border border-indigo-100 dark:border-gray-600 shadow-sm flex flex-col items-center justify-center">
+                        <p class="text-xs text-indigo-500 dark:text-indigo-300 font-bold uppercase tracking-wider mb-1" id="txt_resGrade">Grade</p>
+                        <p id="resultGrade" class="text-4xl font-extrabold text-indigo-700 dark:text-indigo-300 mt-2">--</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-4 flex justify-between items-center border border-gray-200 dark:border-gray-600">
+                    <div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 uppercase font-bold" id="txt_resPerf">Performance</p>
+                        <p id="resultDesc" class="text-lg font-semibold text-gray-800 dark:text-gray-200">--</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-gray-500 dark:text-gray-400 uppercase font-bold" id="txt_resPoints">GPA Points</p>
+                        <p id="resultPoints" class="text-lg font-semibold text-gray-800 dark:text-gray-200">0.00</p>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-2 text-xs text-gray-400 text-center">
+                    Total Attained: <span id="totalSummary">0</span> / <span id="courseTotalSummary">0</span>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="bg-gray-50 dark:bg-gray-900 px-6 py-4 border-t border-gray-100 dark:border-gray-800 text-center flex flex-col gap-3 transition-colors duration-300">
+            <button onclick="toggleModal('gradeTableModal')" class="inline-flex items-center justify-center text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium transition-colors focus:outline-none">
+                <i class="fas fa-table mr-2 rtl:ml-2 rtl:mr-0"></i> <span id="txt_viewTable">View University Grading Table</span>
+            </button>
+            <button onclick="toggleModal('subjectTableModal')" class="inline-flex items-center justify-center text-xs text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 font-medium transition-colors focus:outline-none">
+                <i class="fas fa-list-alt mr-2 rtl:ml-2 rtl:mr-0"></i> <span id="txt_viewSubjects">View Grads of Subject Table</span>
+            </button>
+            
+            <div class="mt-2 border-t border-gray-200 dark:border-gray-700 pt-3">
+                <p class="text-[10px] text-gray-400 font-light leading-relaxed">
+                    • Website Designer: Dr. Mohamed Ali<br>
+                    • Version 2 Designer: Mustafa Ahmed Mustafa
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="gradeTableModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden items-center justify-center p-4 z-50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-indigo-600 text-white">
+                <h3 class="font-bold" id="txt_modalTitle">University Grading Scale</h3>
+                <button onclick="toggleModal('gradeTableModal')" class="text-white hover:text-indigo-200"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="overflow-y-auto p-4 dark:text-gray-200">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm text-left rtl:text-right">
+                        <thead class="text-xs text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-gray-700">
+                            <tr><th class="px-3 py-2">Grade</th><th class="px-3 py-2">Points</th><th class="px-3 py-2">Percentage</th><th class="px-3 py-2">Desc</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700"><td class="px-3 py-2 font-bold text-emerald-700 dark:text-emerald-400">A*</td><td class="px-3 py-2">4.0</td><td class="px-3 py-2">95 - 100</td><td class="px-3 py-2">Excellent</td></tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700"><td class="px-3 py-2 font-bold text-emerald-600 dark:text-emerald-500">A</td><td class="px-3 py-2">4.0</td><td class="px-3 py-2">90 - 95</td><td class="px-3 py-2">Excellent</td></tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700"><td class="px-3 py-2 font-bold text-emerald-600 dark:text-emerald-500">A-</td><td class="px-3 py-2">3.7</td><td class="px-3 py-2">85 - 90</td><td class="px-3 py-2">Excellent</td></tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700"><td class="px-3 py-2 font-bold text-blue-600 dark:text-blue-400">B+</td><td class="px-3 py-2">3.4</td><td class="px-3 py-2">82 - 85</td><td class="px-3 py-2">Very Good</td></tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700"><td class="px-3 py-2 font-bold text-blue-500 dark:text-blue-400">B</td><td class="px-3 py-2">3.2</td><td class="px-3 py-2">78 - 82</td><td class="px-3 py-2">Very Good</td></tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700"><td class="px-3 py-2 font-bold text-blue-400 dark:text-blue-300">B-</td><td class="px-3 py-2">3.0</td><td class="px-3 py-2">75 - 78</td><td class="px-3 py-2">Very Good</td></tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700"><td class="px-3 py-2 font-bold text-yellow-600 dark:text-yellow-500">C+</td><td class="px-3 py-2">2.8</td><td class="px-3 py-2">72 - 75</td><td class="px-3 py-2">Good</td></tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700"><td class="px-3 py-2 font-bold text-yellow-500 dark:text-yellow-400">C</td><td class="px-3 py-2">2.6</td><td class="px-3 py-2">68 - 72</td><td class="px-3 py-2">Good</td></tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700"><td class="px-3 py-2 font-bold text-orange-500 dark:text-orange-400">C-</td><td class="px-3 py-2">2.4</td><td class="px-3 py-2">65 - 68</td><td class="px-3 py-2">Good</td></tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700"><td class="px-3 py-2 font-bold text-orange-600 dark:text-orange-500">D+</td><td class="px-3 py-2">2.2</td><td class="px-3 py-2">62.5 - 65</td><td class="px-3 py-2">Satisfactory</td></tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700"><td class="px-3 py-2 font-bold text-orange-700 dark:text-orange-600">D</td><td class="px-3 py-2">2.0</td><td class="px-3 py-2">60 - 62</td><td class="px-3 py-2">Satisfactory</td></tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700"><td class="px-3 py-2 font-bold text-red-600 dark:text-red-400">F</td><td class="px-3 py-2">0.0</td><td class="px-3 py-2">&lt; 60</td><td class="px-3 py-2">Fail</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-center">
+                 <button onclick="toggleModal('gradeTableModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-sm font-semibold" id="txt_close1">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="subjectTableModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden items-center justify-center p-4 z-50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-green-600 text-white">
+                <h3 class="font-bold" id="txt_subjectModalTitle">Subject Grade Distribution</h3>
+                <button onclick="toggleModal('subjectTableModal')" class="text-white hover:text-green-200"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="overflow-y-auto p-4 dark:text-gray-200">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm text-left rtl:text-right border-collapse">
+                        <thead class="text-xs text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th class="px-4 py-3 border-b dark:border-gray-600" id="txt_th_subject">Subject Name</th>
+                                <th class="px-4 py-3 border-b dark:border-gray-600" id="txt_th_hours">Hrs (Total)</th>
+                                <th class="px-4 py-3 border-b dark:border-gray-600" id="txt_th_breakdown">Grade Breakdown</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 align-top">
+                                <td class="px-4 py-3 font-semibold text-indigo-700 dark:text-indigo-400">Human Dentition</td>
+                                <td class="px-4 py-3 whitespace-nowrap">3 Hrs <br><span class="text-xs text-gray-400">(150 Marks)</span></td>
+                                <td class="px-4 py-3">
+                                    <ul class="list-disc list-inside text-xs text-gray-600 dark:text-gray-300 space-y-1">
+                                        <li><b>Quiz 1:</b> 15</li>
+                                        <li><b>Quiz 2:</b> 10</li>
+                                        <li><b>Quiz 3 (Carving):</b> 20</li>
+                                        <li><b>Quiz 4:</b> 15</li>
+                                        <li><b>Final Practical:</b> 25</li>
+                                        <li><b>Final:</b> 45-50</li>
+                                        <li><b>Year Work:</b> 15-20</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 align-top">
+                                <td class="px-4 py-3 font-semibold text-indigo-700 dark:text-indigo-400">Physics</td>
+                                <td class="px-4 py-3 whitespace-nowrap">2 Hrs <br><span class="text-xs text-gray-400">(100 Marks)</span></td>
+                                <td class="px-4 py-3">
+                                    <ul class="list-disc list-inside text-xs text-gray-600 dark:text-gray-300 space-y-1">
+                                        <li><b>Quiz 1:</b> 10 | <b>Quiz 2:</b> 15 | <b>Quiz 3:</b> 15</li>
+                                        <li><b>Final Practical:</b> 20</li>
+                                        <li><b>Final:</b> 30</li>
+                                        <li><b>Year Work & Lab:</b> 10</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 align-top">
+                                <td class="px-4 py-3 font-semibold text-indigo-700 dark:text-indigo-400">Cell Biology & Genetics</td>
+                                <td class="px-4 py-3 whitespace-nowrap">2 Hrs <br><span class="text-xs text-gray-400">(100 Marks)</span></td>
+                                <td class="px-4 py-3">
+                                    <ul class="list-disc list-inside text-xs text-gray-600 dark:text-gray-300 space-y-1">
+                                        <li><b>Quiz 1:</b> 10 | <b>Quiz 2:</b> 5 | <b>Quiz 3:</b> 10</li>
+                                        <li><b>Oral:</b> 10</li>
+                                        <li><b>Year Work:</b> 15</li>
+                                        <li><b>Final Practical:</b> 20</li>
+                                        <li><b>Final:</b> 30</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 align-top">
+                                <td class="px-4 py-3 font-semibold text-indigo-700 dark:text-indigo-400">General Chemistry</td>
+                                <td class="px-4 py-3 whitespace-nowrap">2 Hrs <br><span class="text-xs text-gray-400">(100 Marks)</span></td>
+                                <td class="px-4 py-3">
+                                    <ul class="list-disc list-inside text-xs text-gray-600 dark:text-gray-300 space-y-1">
+                                        <li><b>Assignments (1,2,3):</b> 10 each</li>
+                                        <li><b>Final Practical:</b> 20</li>
+                                        <li><b>Oral:</b> 10</li>
+                                        <li><b>Final:</b> 30</li>
+                                        <li><b>Year Work:</b> 10</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 align-top">
+                                <td class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300">Elective Course <div class="text-xs font-normal text-gray-400">(Arabic, English, Scientific Thinking...)</div></td>
+                                <td class="px-4 py-3 whitespace-nowrap">2 Hrs <br><span class="text-xs text-gray-400">(100 Marks)</span></td>
+                                <td class="px-4 py-3 text-gray-400 italic">Grades: -</td>
+                            </tr>
+                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 align-top">
+                                <td class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300">ACT</td>
+                                <td class="px-4 py-3 whitespace-nowrap">1 Hr <br><span class="text-xs text-gray-400">(50 Marks)</span></td>
+                                <td class="px-4 py-3 text-gray-400 italic">Grades: -</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-center">
+                 <button onclick="toggleModal('subjectTableModal')" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-sm font-semibold" id="txt_close2">Close</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Dark Mode Logic ---
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('darkModeIcon');
+            
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            } else {
+                html.classList.add('dark');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+        }
+
+        function toggleModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex', 'modal-open');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex', 'modal-open');
+            }
+        }
+
+        function calculate() {
+            const courseTotal = parseFloat(document.getElementById('courseTotal').value);
+            const q = parseFloat(document.getElementById('quizScore').value) || 0;
+            const o = parseFloat(document.getElementById('oralScore').value) || 0;
+            const p = parseFloat(document.getElementById('practicalScore').value) || 0;
+            const y = parseFloat(document.getElementById('yearWorkScore').value) || 0;
+            const fExpected = parseFloat(document.getElementById('finalExamExpected').value) || 0;
+            const fTotal = parseFloat(document.getElementById('finalExamTotal').value) || 0;
+
+            const errorMsg = document.getElementById('errorMessage');
+            const resultSection = document.getElementById('resultSection');
+
+            resultSection.classList.add('hidden');
+            errorMsg.classList.add('hidden');
+
+            if (!courseTotal || courseTotal <= 0) {
+                alert("Please enter a valid Course Total Score.");
+                return;
+            }
+
+            const totalAttained = q + o + p + y + fExpected;
+
+            if (totalAttained > courseTotal) {
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            let percentage = (totalAttained / courseTotal) * 100;
+            
+            // Show Results
+            resultSection.classList.remove('hidden');
+            
+            // --- Circular Progress Animation ---
+            const circle = document.getElementById('progressCircle');
+            const radius = circle.r.baseVal.value;
+            const circumference = radius * 2 * Math.PI;
+            circle.style.strokeDasharray = `${circumference} ${circumference}`;
+            
+            // Calculate offset (100% = 0 offset, 0% = circumference)
+            const offset = circumference - (percentage / 100) * circumference;
+            // Timeout to allow DOM paint before transition
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+            }, 100);
+
+            // Change progress color based on score
+            let progressColor = "#3b82f6"; // Default Blue
+            if(percentage >= 90) progressColor = "#10b981"; // Emerald
+            else if(percentage < 60) progressColor = "#ef4444"; // Red
+            else if(percentage < 70) progressColor = "#f97316"; // Orange
+            circle.style.stroke = progressColor;
+
+            document.getElementById('resultPercentage').innerText = percentage.toFixed(1) + '%';
+            document.getElementById('totalSummary').innerText = totalAttained;
+            document.getElementById('courseTotalSummary').innerText = courseTotal;
+            
+            let grade = "F";
+            let points = "0.0";
+            let desc = "Fail";
+            let colorClass = "text-red-600 dark:text-red-400";
+            
+            if (percentage >= 95) { grade = "A*"; points = "4.0"; desc = "Excellent"; colorClass = "text-emerald-700 dark:text-emerald-400"; }
+            else if (percentage >= 90) { grade = "A"; points = "4.0"; desc = "Excellent"; colorClass = "text-emerald-600 dark:text-emerald-500"; }
+            else if (percentage >= 85) { grade = "A-"; points = "3.7"; desc = "Excellent"; colorClass = "text-emerald-600 dark:text-emerald-500"; }
+            else if (percentage >= 82) { grade = "B+"; points = "3.4"; desc = "Very Good"; colorClass = "text-blue-600 dark:text-blue-400"; }
+            else if (percentage >= 78) { grade = "B"; points = "3.2"; desc = "Very Good"; colorClass = "text-blue-500 dark:text-blue-400"; }
+            else if (percentage >= 75) { grade = "B-"; points = "3.0"; desc = "Very Good"; colorClass = "text-blue-400 dark:text-blue-300"; }
+            else if (percentage >= 72) { grade = "C+"; points = "2.8"; desc = "Good"; colorClass = "text-yellow-600 dark:text-yellow-500"; }
+            else if (percentage >= 68) { grade = "C"; points = "2.6"; desc = "Good"; colorClass = "text-yellow-500 dark:text-yellow-400"; }
+            else if (percentage >= 65) { grade = "C-"; points = "2.4"; desc = "Good"; colorClass = "text-orange-500 dark:text-orange-400"; }
+            else if (percentage >= 62.5) { grade = "D+"; points = "2.2"; desc = "Satisfactory"; colorClass = "text-orange-600 dark:text-orange-500"; }
+            else if (percentage >= 60) { grade = "D"; points = "2.0"; desc = "Satisfactory"; colorClass = "text-orange-700 dark:text-orange-600"; }
+
+            if (fTotal > 0 && fExpected < (fTotal * 0.3)) {
+                grade = "F (Exam < 30%)";
+                points = "0.0";
+                desc = "Failed Exam Requirement";
+                colorClass = "text-red-700 dark:text-red-500";
+            }
+
+            const gradeEl = document.getElementById('resultGrade');
+            gradeEl.innerText = grade;
+            gradeEl.className = `text-4xl font-extrabold mt-2 ${colorClass}`;
+            document.getElementById('resultPoints').innerText = points;
+            document.getElementById('resultDesc').innerText = desc;
+
+            // --- Confetti Effect for Excellence ---
+            if (grade === "A" || grade === "A*") {
+                triggerConfetti();
+            }
+        }
+
+        function triggerConfetti() {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+                var particleCount = 50 * (timeLeft / duration);
+                // since particles fall down, start a bit higher than random
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+        function randomInRange(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        // --- Translation ---
+        const translations = {
+            en: {
+                btn: "العربية",
+                title: "Grade Calculator",
+                subtitle: "Calculate your final standing",
+                courseDetails: "Course Details",
+                totalScore: "Total Score of the Course",
+                yearWork: "Year Work Scores",
+                quizzes: "Quizzes",
+                oral: "Oral",
+                practical: "Practical",
+                yearWorkField: "Year Work",
+                finalExam: "Final Exam",
+                expected: "Expected Score",
+                examTotal: "Exam Total",
+                calcBtn: "Calculate Grade",
+                resPercent: "Percentage",
+                resGrade: "Grade",
+                resPerf: "Performance",
+                resPoints: "GPA Points",
+                viewTable: "View University Grading Table",
+                viewSubjects: "View Grads of Subject Table",
+                modalTitle: "University Grading Scale",
+                subjectModalTitle: "Subject Grade Distribution",
+                close1: "Close",
+                close2: "Close",
+                th_subject: "Subject Name",
+                th_hours: "Hrs (Total)",
+                th_breakdown: "Grade Breakdown",
+                errorMsg: "Total attained cannot exceed Course Total."
+            },
+            ar: {
+                btn: "English",
+                title: "حاسبة التقديرات",
+                subtitle: "احسب تقديرك النهائي بسهولة",
+                courseDetails: "تفاصيل المادة",
+                totalScore: "المجموع الكلي للمادة",
+                yearWork: "توزيع درجات أعمال السنة",
+                quizzes: "اختبارات (Quizzes)",
+                oral: "اورل",
+                practical: "عملي",
+                yearWorkField: "أعمال السنة",
+                finalExam: "الامتحان النهائي",
+                expected: "الدرجة المتوقعة",
+                examTotal: "درجة الامتحان الكلية",
+                calcBtn: "احسب النتيجة",
+                resPercent: "النسبة المئوية",
+                resGrade: "التقدير",
+                resPerf: "الأداء",
+                resPoints: "نقاط المعدل (GPA)",
+                viewTable: "جدول التقديرات الجامعي",
+                viewSubjects: "جدول توزيع درجات المواد",
+                modalTitle: "نظام التقديرات الجامعي",
+                subjectModalTitle: "توزيع درجات المواد الدراسية",
+                close1: "إغلاق",
+                close2: "إغلاق",
+                th_subject: "اسم المادة",
+                th_hours: "الساعات (المجموع)",
+                th_breakdown: "توزيع الدرجات",
+                errorMsg: "مجموع الدرجات لا يمكن أن يتجاوز المجموع الكلي للمادة."
+            }
+        };
+
+        let currentLang = 'en';
+
+        function toggleLanguage() {
+            const html = document.getElementById('htmlTag');
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            const t = translations[currentLang];
+
+            if (currentLang === 'ar') {
+                html.setAttribute('dir', 'rtl');
+                html.setAttribute('lang', 'ar');
+            } else {
+                html.setAttribute('dir', 'ltr');
+                html.setAttribute('lang', 'en');
+            }
+
+            document.getElementById('langBtnText').innerText = t.btn;
+            document.getElementById('txt_title').innerText = t.title;
+            document.getElementById('txt_subtitle').innerText = t.subtitle;
+            document.getElementById('txt_courseDetails').innerText = t.courseDetails;
+            document.getElementById('txt_totalScoreLabel').innerText = t.totalScore;
+            document.getElementById('txt_yearWork').innerText = t.yearWork;
+            document.getElementById('txt_quizzes').innerText = t.quizzes;
+            document.getElementById('txt_oral').innerText = t.oral;
+            document.getElementById('txt_practical').innerText = t.practical;
+            document.getElementById('txt_yearWorkField').innerText = t.yearWorkField;
+            document.getElementById('txt_finalExam').innerHTML = currentLang === 'en' 
+                ? `Final Exam <span class="text-xs font-normal text-red-500 dark:text-red-300 ml-1 bg-red-50 dark:bg-red-900 px-2 py-0.5 rounded-full">Min 30% req.</span>`
+                : `الامتحان النهائي <span class="text-xs font-normal text-red-500 dark:text-red-300 mr-1 bg-red-50 dark:bg-red-900 px-2 py-0.5 rounded-full">الحد الأدنى 30%</span>`;
+            document.getElementById('txt_expected').innerText = t.expected;
+            document.getElementById('txt_examTotal').innerText = t.examTotal;
+            document.getElementById('txt_calculateBtn').innerText = t.calcBtn;
+            document.getElementById('txt_resPercent').innerText = t.resPercent;
+            document.getElementById('txt_resGrade').innerText = t.resGrade;
+            document.getElementById('txt_resPerf').innerText = t.resPerf;
+            document.getElementById('txt_resPoints').innerText = t.resPoints;
+            document.getElementById('txt_viewTable').innerText = t.viewTable;
+            document.getElementById('txt_viewSubjects').innerText = t.viewSubjects;
+            document.getElementById('txt_modalTitle').innerText = t.modalTitle;
+            document.getElementById('txt_subjectModalTitle').innerText = t.subjectModalTitle;
+            document.getElementById('txt_close1').innerText = t.close1;
+            document.getElementById('txt_close2').innerText = t.close2;
+            document.getElementById('txt_th_subject').innerText = t.th_subject;
+            document.getElementById('txt_th_hours').innerText = t.th_hours;
+            document.getElementById('txt_th_breakdown').innerText = t.th_breakdown;
+            document.getElementById('txt_errorMsg').innerText = t.errorMsg;
+        }
+    </script>
+</body>
+</html>
